@@ -13,7 +13,7 @@
 - 护城河分数口径冲突：`mental_models_and_biases.md` 的 NVDA 快评由 2/4 改为 3.5/4，与 `industry_chain_map.yaml` 的 moat_score 5 / 王者同向，并写明两处冲突时以 chain_map 为准。
 
 ### Changed
-- `market_snapshot_2026Q3.yaml`：NVDA 更新到 Q3 FY27（营收 / 指引 / 毛利率底部 / 中国口径 / 盈利质量 / 治理事件 / 价格状态，标 `updated`）；hyperscaler 实际 capex 追加截至 2026-09 的二阶导（META 连续 2 季为负）。
+- `market_snapshot_2026Q3.yaml`：NVDA 更新到 Q3 FY27（营收 / 指引 / 毛利率底部 / 中国口径 / 盈利质量 / 治理事件 / 价格状态，标 `updated`）；hyperscaler 实际 capex 追加截至 2026-09 的二阶导（META 连续 4 季为负）。
 
 ## [0.3.0] - 2026-10-06
 
