@@ -23,6 +23,7 @@ hyperscaler_capex:
     GOOGL: "TTM $132.4B（截至 2026-06），TTM YoY +97.7%，二阶导 +7.3pp → 仍在加速"
     AMZN: "TTM $173.0B（截至 2026-06），TTM YoY +60.7%，二阶导 -1.5pp → 走平"
     META: "TTM $89.3B（截至 2026-06），TTM YoY +71.2%，二阶导 -1.8pp（此前两季 -19/-14pp）→ 走平"
+    update_2026_12_08: "截至 2026-09：MSFT TTM YoY +96.9%（二阶导 +17.3pp）、GOOGL +105.2%（+7.5pp）、AMZN +79.1%（+18.4pp）仍在加速；META +66.5%（−4.7pp）二阶导连续 4 季为负（−19.1 / −14.1 / −1.8 / −4.7pp）→ 单家触发 chain_derate_triggers，四家合计未触发"
     ORCL: "TTM $75.7B（截至 2026-08），TTM YoY +176%，单季波动大"
   second_derivative_read: >
     已披露实际值（截至 2026Q2）：MSFT/GOOGL 的 TTM 增速仍在加速，AMZN/META 走平，四家合计还没出现二阶导转负。
@@ -34,14 +35,19 @@ hyperscaler_capex:
 # ---------- 2. 关键公司当期数据（季度披露）----------
 companies:
   NVDA:
-    period: "Q2 FY27（截至 2026-07-26，2026-08-26 公布）"
-    revenue: "$96.2B（+106% YoY，+18% QoQ）"
-    data_center: "$89.0B（+117% YoY，占比 >92%）"
-    gross_margin_gaap: "75.0%"
-    next_q_guide: "Q3 FY27 $108.0B ±2%，不含中国数据中心计算收入"
-    china: "指引口径已剔除中国数据中心 → 旧图里「中国约 14%」作废"
-    confidence: secondary
-    source: "NVIDIA Q2 FY27 财报媒体报道（2026-08-26/27）；引用前对照 8-K"
+    updated: "2026-12-08"
+    period: "Q3 FY27（截至 2026-10-25，2026-11-17 公布）"
+    revenue: "$115.8B（+103% YoY，+20% QoQ）；营收增速峰值在 Q2 FY27（+106%）"
+    data_center: "$107.6B（+110% YoY）；Vera Rubin 首季出货近 $20B（电话会）"
+    gross_margin_gaap: "74.8%；Q4 指引 71–72%（内存成本 + Rubin 爬坡），管理层称 71% 为底、FY28 72–73%"
+    next_q_guide: "Q4 FY27 $130.0B ±3%（多一周），不含中国数据中心计算收入；一致预期约 $124–125B"
+    eps: "Q3 GAAP $2.70 / non-GAAP $2.68（FY27 起 non-GAAP 含 SBC）"
+    china: "指引口径剔除中国数据中心；H200 已停止对华出货（公司发言人，2026-11）"
+    cash_quality: "经营现金流 / 营业利润：Q1 FY27 94% → Q2 FY27 38%（近 8 季最低；上年同季 54%，部分可能是季节性）。Q3 待 10-Q"
+    governance: "2026-11-12 黄仁勋辞任、CFO Kress 代理；11-23 复职。12-04 宣布 10-Q 延迟 + 内控重大缺陷，审计委员会称不再依赖既往内控结论；法定最晚 2026-12-09 提交"
+    price_state: "HL mark ~$134（2026-12-08），较 10 月高点收盘 $243.37 回撤约 45%；MA50 −22%、MA200 −34%"
+    confidence: verified
+    source: "NVIDIA Q3 FY27 8-K 新闻稿（2026-11-17）、CEO 变更 8-K（11-12 / 11-23）、10-Q 延迟报道（CNBC 2026-12-04）；sec_facts.py / hl_price.py 2026-12-08 实跑"
   MU:
     period: "FQ4 FY26（截至 2026-09-03，2026-09-30 公布）"
     revenue: "$54.23B（FQ3 $41.46B；去年同期 $11.32B）"

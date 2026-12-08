@@ -30,7 +30,9 @@ funding 为 Hyperliquid **每小时**资金费率；年化 = funding × 24 × 36
 import argparse
 import datetime as dt
 import json
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -42,6 +44,19 @@ ALIASES = {"SKHYNIX": "SKHX", "SK-HYNIX": "SKHX", "000660": "SKHX", "000660.KS":
 NY = ZoneInfo("America/New_York")
 
 
+def _with_retry(fn, attempts=3):
+    """网络偶发 TLS 断连（SSL EOF / 连接重置）自动重试，间隔 1s、2s；HTTP 4xx/5xx 不重试。"""
+    for i in range(attempts):
+        try:
+            return fn()
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError):
+            if i == attempts - 1:
+                raise
+            time.sleep(1 + i)
+
+
 def _post(body):
     req = urllib.request.Request(
         API,
@@ -49,8 +64,12 @@ def _post(body):
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)
+
+    def once():
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r)
+
+    return _with_retry(once)
 
 
 def _f(x):

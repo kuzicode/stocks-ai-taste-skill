@@ -26,7 +26,9 @@ import argparse
 import datetime as dt
 import json
 import os
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -47,10 +49,27 @@ CONCEPTS = {
 }
 
 
+def _with_retry(fn, attempts=3):
+    """网络偶发 TLS 断连（SSL EOF / 连接重置）自动重试，间隔 1s、2s；HTTP 4xx/5xx 不重试。"""
+    for i in range(attempts):
+        try:
+            return fn()
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError):
+            if i == attempts - 1:
+                raise
+            time.sleep(1 + i)
+
+
 def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+
+    def once():
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+
+    return _with_retry(once)
 
 
 def cik_of(ticker):
@@ -138,6 +157,9 @@ def company_table(ticker, n):
             "revenue": r,
             "gross_margin_pct": round(gp / r * 100, 1) if gp is not None and r else None,
             "op_margin_pct": round(oi / r * 100, 1) if oi is not None and r else None,
+            "op_income": oi,
+            # 盈利质量：经营现金流 / 营业利润；<50% 说明利润没有变成现金（应收 / 存货 / 预付款堆积）
+            "cfo_to_op_income_pct": round(cfo / oi * 100, 1) if cfo is not None and oi else None,
             "capex": capex,
             "cfo": cfo,
             "fcf": cfo - capex if cfo is not None and capex is not None else None,
@@ -194,18 +216,26 @@ def _p(x, signed=False):
     return f"{x:+.1f}%" if signed else f"{x:.1f}%"
 
 
+def _quality(x):
+    """现金流/营业利润 <50% 标 ⚠（valuation_toolkit RISKS 维「盈利质量」红旗，连续 2 季才算触发）。"""
+    if x is None:
+        return "—"
+    return f"⚠ {x:.0f}%" if x < 50 else f"{x:.0f}%"
+
+
 def render_company(d):
     L = [f"# {d['ticker']} · {d['name']} · 季度财务（单位 $B，{d['source']}）", "",
-         "| 期末 | fp | 营收 | YoY | 毛利率 | 营业利润率 | capex | capex/营收 | 经营现金流 | FCF |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| 期末 | fp | 营收 | YoY | 毛利率 | 营业利润 | 营业利润率 | capex | capex/营收 | 经营现金流 | 现金流/营业利润 | FCF |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in d["quarters"]:
         L.append(f"| {r['period_end']} | {r['fp']} | {_b(r['revenue'])} | {_p(r.get('revenue_yoy_pct'), True)} "
-                 f"| {_p(r['gross_margin_pct'])} | {_p(r['op_margin_pct'])} | {_b(r['capex'])} "
-                 f"| {_p(r['capex_to_revenue_pct'])} | {_b(r['cfo'])} | {_b(r['fcf'])} |")
+                 f"| {_p(r['gross_margin_pct'])} | {_b(r['op_income'])} | {_p(r['op_margin_pct'])} | {_b(r['capex'])} "
+                 f"| {_p(r['capex_to_revenue_pct'])} | {_b(r['cfo'])} | {_quality(r['cfo_to_op_income_pct'])} | {_b(r['fcf'])} |")
     missing = [m for m, c in d["concepts"].items() if c is None]
     if missing:
         L.append(f"\n缺失概念（该公司未用标准标签）：{', '.join(missing)}")
-    L.append("\n注：第 4 财季须 10-K 提交后才有；最新一季若只有 8-K 新闻稿，以新闻稿为准。")
+    L.append("\n注：第 4 财季须 10-K 提交后才有；最新一季若只有 8-K 新闻稿，以新闻稿为准。"
+             "10-Q 延迟提交时最新一季会缺失，本身就是 RISKS 信号。")
     return "\n".join(L)
 
 

@@ -3,6 +3,18 @@
 本项目所有重要变更记录于此。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本遵循语义化版本。
 
+## [0.3.1] - 2026-12-08
+
+### Added
+- `scripts/sec_facts.py`：季度表新增「营业利润」与「现金流/营业利润」两列，<50% 标 ⚠（盈利质量红旗，连续 2 季才算触发）；10-Q 延迟时最新一季缺失本身作为 RISKS 信号在表注说明。
+
+### Fixed
+- `sec_facts.py` / `hl_price.py`：网络偶发 TLS 断连（SSL EOF、连接重置）自动重试 2 次（间隔 1s、2s），HTTP 错误不重试。
+- 护城河分数口径冲突：`mental_models_and_biases.md` 的 NVDA 快评由 2/4 改为 3.5/4，与 `industry_chain_map.yaml` 的 moat_score 5 / 王者同向，并写明两处冲突时以 chain_map 为准。
+
+### Changed
+- `market_snapshot_2026Q3.yaml`：NVDA 更新到 Q3 FY27（营收 / 指引 / 毛利率底部 / 中国口径 / 盈利质量 / 治理事件 / 价格状态，标 `updated`）；hyperscaler 实际 capex 追加截至 2026-09 的二阶导（META 连续 4 季为负）。
+
 ## [0.3.0] - 2026-10-06
 
 ### Added
